@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Кешірші мені, Жаным</title>
+    <!-- Tailwind CSS қосу -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Негізгі фон және қаріп баптаулары */
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #000;
+            font-family: 'Courier New', Courier, monospace;
+            color: #ff1493;
+        }
+
+        /* Мәтіннің пайда болу және жоғалу анимациясы */
+        .text-pop {
+            animation: popInOut forwards;
+        }
+
+        @keyframes popInOut {
+            0% { 
+                opacity: 0; 
+                transform: scale(0.5); 
+                text-shadow: 0 0 0px rgba(255, 20, 147, 0);
+            }
+            15% { 
+                opacity: 1; 
+                transform: scale(1); 
+                text-shadow: 0 0 20px rgba(255, 20, 147, 0.8);
+            }
+            85% { 
+                opacity: 1; 
+                transform: scale(1.1); 
+                text-shadow: 0 0 30px rgba(255, 20, 147, 1);
+            }
+            100% { 
+                opacity: 0; 
+                transform: scale(1.5); 
+                text-shadow: 0 0 40px rgba(255, 20, 147, 0);
+            }
+        }
+
+        /* Жұлдыздардың жыпылықтау анимациясы */
+        @keyframes twinkle {
+            0%, 100% { opacity: 0; transform: scale(0.5); }
+            50% { opacity: 1; transform: scale(1); box-shadow: 0 0 8px #fff; }
+        }
+        .animate-twinkle {
+            animation: twinkle infinite ease-in-out;
+        }
+
+        /* Жүрек соғысы анимациясы */
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            10%, 30% { transform: scale(1.2); }
+            20% { transform: scale(1.4); }
+        }
+        .animate-heartbeat {
+            animation: heartbeat 1.5s infinite;
+        }
+
+        /* QR Жүрек стилі */
+        .qr-heart-container {
+            filter: drop-shadow(0 0 15px rgba(255, 20, 147, 0.8));
+            transition: transform 0.3s ease;
+        }
+        .qr-heart-container:hover {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1-ЭКРАН: ЖҮРЕК ПІШІНДІ QR КОД БЕТІ -->
+    <div id="qr-screen" class="absolute inset-0 z-50 flex flex-col items-center justify-center bg-zinc-900 cursor-pointer transition-opacity duration-1000">
+        <div class="qr-heart-container relative w-72 h-72 flex items-center justify-center">
+            <!-- Жүрек пішінді QR SVG -->
+            <svg class="w-full h-full text-white" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                <!-- Жүрек ішіндегі QR өрнегі (ақ түсті тесіктер сияқты) -->
+                <rect x="7" y="7" width="3" height="3" fill="black" />
+                <rect x="14" y="7" width="3" height="3" fill="black" />
+                <rect x="7" y="14" width="3" height="3" fill="black" />
+                <rect x="11" y="11" width="2" height="2" fill="black" />
+                <rect x="9" y="10" width="1" height="1" fill="black" />
+                <rect x="14" y="14" width="1" height="1" fill="black" />
+            </svg>
+            <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                 <span class="text-black font-bold text-[8px] mt-[-10px]">LOVE QR</span>
+            </div>
+        </div>
+        <p class="mt-12 text-pink-500 font-bold text-xl md:text-2xl animate-pulse text-center px-4">
+            Жүректі басыңыз ❤️<br>
+            <span class="text-sm text-gray-400 font-normal">(Нажмите на сердечко)</span>
+        </p>
+    </div>
+
+    <!-- 2-ЭКРАН: МАТРИЦА ЖӘНЕ МӘТІН АНИМАЦИЯСЫ -->
+    <div id="animation-screen" class="hidden absolute inset-0 z-40 bg-black flex items-center justify-center">
+        <canvas id="matrix-canvas" class="absolute inset-0 z-0 opacity-60"></canvas>
+        <div class="relative z-10 w-full px-4 text-center flex justify-center items-center h-full">
+            <h1 id="animated-text" class="text-pink-500 font-black tracking-widest uppercase break-words leading-tight opacity-0"></h1>
+            <svg id="heart-svg" class="hidden text-pink-500 w-48 h-48 drop-shadow-[0_0_30px_rgba(255,20,147,1)]" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+        </div>
+    </div>
+
+    <!-- 3-ЭКРАН: ЖҰЛДЫЗДЫ АСПАН ЖӘНЕ СҮЙКІМДІ АЮ -->
+    <div id="final-screen" class="hidden absolute inset-0 z-50 bg-black flex flex-col items-center justify-center">
+        <div id="stars" class="absolute inset-0 z-0 pointer-events-none"></div>
+        
+        <img src="https://media.tenor.com/x0Hw405J9OIAAAAj/please-plead.gif" alt="Сүйкімді кешірім сұраған аю" class="z-10 w-64 h-64 md:w-80 md:h-80 object-contain drop-shadow-[0_0_20px_rgba(255,255,255,0.2)]">
+        
+        <div class="z-10 mt-6 text-center px-4">
+            <p class="text-pink-400 text-2xl md:text-3xl font-bold font-sans animate-pulse drop-shadow-[0_0_10px_rgba(255,20,147,0.8)] mb-4">
+                Кешірші мені... ❤️
+            </p>
+            <p class="text-white text-lg md:text-xl font-sans tracking-widest opacity-90 leading-relaxed uppercase">
+                СЕНІҢ МАХАББАТЫҢ ОУЗХАННАН<br>
+                <span class="text-pink-500 font-bold mt-2 inline-block">ЛЮБЛЮ ТЕБЯ ЖАНЫМ</span>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        const qrScreen = document.getElementById('qr-screen');
+        const animationScreen = document.getElementById('animation-screen');
+        const finalScreen = document.getElementById('final-screen');
+        const textElement = document.getElementById('animated-text');
+        const heartSvg = document.getElementById('heart-svg');
+        const canvas = document.getElementById('matrix-canvas');
+        const ctx = canvas.getContext('2d');
+
+        const textSequence = [
+            { text: "Жүрегіңе құлақ түр...", duration: 2500, size: "text-2xl md:text-4xl", font: "font-sans" },
+            { text: "3", duration: 1000, size: "text-8xl md:text-[10rem]", font: "font-sans" },
+            { text: "2", duration: 1000, size: "text-8xl md:text-[10rem]", font: "font-sans" },
+            { text: "1", duration: 1000, size: "text-8xl md:text-[10rem]", font: "font-sans" },
+            { text: "ЖАНЫМ", duration: 1600, size: "text-5xl md:text-8xl", font: "font-bold" },
+            { text: "МЕН СЕНІ", duration: 1600, size: "text-5xl md:text-7xl", font: "font-bold" },
+            { text: "ҚАТТЫ", duration: 1600, size: "text-6xl md:text-8xl", font: "font-bold" },
+            { text: "ЖАҚСЫ КӨРЕМІН", duration: 2000, size: "text-4xl md:text-7xl", font: "font-bold" },
+            { text: "АЛЬБИНАМ", duration: 1600, size: "text-5xl md:text-8xl", font: "font-bold" },
+            { text: "МЕНІҢ", duration: 1600, size: "text-6xl md:text-8xl", font: "font-bold" },
+            { text: "КЕШІРШІ", duration: 1600, size: "text-6xl md:text-8xl", font: "font-bold" },
+            { text: "МЕНІ", duration: 1600, size: "text-7xl md:text-9xl", font: "font-bold" },
+            { text: "ЖАНЫМ", duration: 2200, size: "text-7xl md:text-9xl", font: "font-bold" },
+            { type: "heart", duration: 2500 }
+        ];
+
+        let matrixInterval;
+
+        function startMatrix() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            const chars = '01АӘБВГҒДЕЁЖЗИЙКҚЛМНҢОӨПРСТУҰҮФХҺЦЧШЩЪЫІЬЭЮЯ'.split('');
+            const fontSize = 16;
+            const columns = canvas.width / fontSize;
+            const drops = [];
+            for (let x = 0; x < columns; x++) drops[x] = 1;
+
+            function draw() {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = '#ff1493';
+                ctx.font = fontSize + 'px monospace';
+                for (let i = 0; i < drops.length; i++) {
+                    const text = chars[Math.floor(Math.random() * chars.length)];
+                    ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                    if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+                    drops[i]++;
+                }
+            }
+            matrixInterval = setInterval(draw, 33);
+        }
+
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            for (let i = 0; i < 150; i++) {
+                const star = document.createElement('div');
+                star.className = 'absolute bg-white rounded-full opacity-0 animate-twinkle';
+                const size = Math.random() * 3 + 1;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.top = `${Math.random() * 100}%`;
+                star.style.left = `${Math.random() * 100}%`;
+                star.style.animationDelay = `${Math.random() * 5}s`;
+                star.style.animationDuration = `${Math.random() * 3 + 2}s`;
+                starsContainer.appendChild(star);
+            }
+        }
+
+        let currentStep = 0;
+        function showNextStep() {
+            if (currentStep >= textSequence.length) {
+                clearInterval(matrixInterval);
+                animationScreen.classList.add('hidden');
+                finalScreen.classList.remove('hidden');
+                createStars();
+                return;
+            }
+            const stepData = textSequence[currentStep];
+            textElement.className = 'text-pink-500 font-black tracking-widest uppercase break-words leading-tight opacity-0';
+            heartSvg.classList.add('hidden');
+            heartSvg.classList.remove('text-pop', 'animate-heartbeat');
+            void textElement.offsetWidth;
+
+            if (stepData.type === "heart") {
+                textElement.style.display = 'none';
+                heartSvg.classList.remove('hidden');
+                heartSvg.classList.add('text-pop');
+                setTimeout(() => heartSvg.classList.add('animate-heartbeat'), 1000);
+            } else {
+                textElement.style.display = 'block';
+                textElement.textContent = stepData.text;
+                textElement.className = `text-pink-500 tracking-widest uppercase break-words leading-tight opacity-0 ${stepData.size} ${stepData.font} text-pop`;
+                textElement.style.animationDuration = `${stepData.duration / 1000}s`;
+            }
+            currentStep++;
+            setTimeout(showNextStep, stepData.duration);
+        }
+
+        qrScreen.addEventListener('click', () => {
+            qrScreen.style.opacity = '0';
+            setTimeout(() => {
+                qrScreen.classList.add('hidden');
+                animationScreen.classList.remove('hidden');
+                startMatrix();
+                showNextStep();
+            }, 1000);
+        });
+
+        window.addEventListener('resize', () => {
+            if (!animationScreen.classList.contains('hidden')) {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+        });
+    </script>
+</body>
+</html>
